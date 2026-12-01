@@ -12,6 +12,8 @@
     }[c]));
 
   const TZ = "America/Bogota";
+  const MAX_UPLOAD_MB = 5;
+  const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
   function fmtDate(iso) {
     if (!iso) return "";
     try {
@@ -735,6 +737,10 @@
         prev.innerHTML = `<div class="alert err">Selecciona un archivo .xlsx primero.</div>`;
         return;
       }
+      if (f.size > MAX_UPLOAD_BYTES) {
+        prev.innerHTML = `<div class="alert err">El archivo supera el tamaño máximo permitido de ${MAX_UPLOAD_MB} MB (${fmtBytes(f.size)}).</div>`;
+        return;
+      }
       prev.innerHTML = `<p>Validando archivo…</p>`;
       const fd = new FormData();
       fd.append("file", f);
@@ -851,6 +857,11 @@
         msgBox.innerHTML = `<div class="alert err">Selecciona uno o más archivos.</div>`;
         return;
       }
+      const oversized = Array.from(files).filter((f) => f.size > MAX_UPLOAD_BYTES);
+      if (oversized.length) {
+        msgBox.innerHTML = `<div class="alert err">Estos archivos superan el máximo permitido de ${MAX_UPLOAD_MB} MB: ${oversized.map((f) => `${esc(f.name)} (${fmtBytes(f.size)})`).join(", ")}.</div>`;
+        return;
+      }
       const btn = $("#gb_btn");
       btn.disabled = true;
       msgBox.innerHTML = `<p>Subiendo ${files.length} archivo(s)…</p>`;
@@ -881,13 +892,22 @@
 
     $("#galForm").onsubmit = async (e) => {
       e.preventDefault();
+      const file = $("#g_file").files[0];
+      if (!file) {
+        $("#galMsg").innerHTML = `<div class="alert err">Selecciona una imagen primero.</div>`;
+        return;
+      }
+      if (file.size > MAX_UPLOAD_BYTES) {
+        $("#galMsg").innerHTML = `<div class="alert err">El archivo supera el tamaño máximo permitido de ${MAX_UPLOAD_MB} MB (${fmtBytes(file.size)}).</div>`;
+        return;
+      }
       const fd = new FormData();
       fd.append("nombre", $("#g_nom").value);
       fd.append("tipo", $("#g_tipo").value);
       fd.append("categoria", $("#g_cat").value);
       fd.append("origen", $("#g_org").value);
       fd.append("licencia", $("#g_lic").value);
-      fd.append("file", $("#g_file").files[0]);
+      fd.append("file", file);
       const r = await apiFetch("/api/v1/admin/galeria", { method: "POST", body: fd });
       if (!r.ok) {
         const b = await r.json().catch(() => ({}));
