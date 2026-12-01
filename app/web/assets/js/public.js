@@ -241,7 +241,7 @@
                 ${raysSVG(true)}
               </div>
               <div class="home-title-row">
-                <h1 class="home-title">¿En quién pensaste<br>al leer esto?</h1>
+                <h1 class="home-title">¿Qué compañero te impulsa<br>a crecer y alcanzar nuevas metas?</h1>
                 ${heartSVG}
               </div>
             </div>
@@ -249,15 +249,15 @@
             <ul class="home-points" aria-label="Motivos para reconocer">
               <li>
                 <span class="hp-ico">${handshakeIcon}</span>
-                <span>En esa persona que <strong>creyó en ti</strong>, que te <strong>enseñó algo nuevo</strong>.</span>
+                <span>Esa persona que <strong>comparte sus conocimientos</strong> y contribuye a tu crecimiento personal y profesional.</span>
               </li>
               <li>
                 <span class="hp-ico">${teamIcon}</span>
-                <span>La que te tendió la <strong>mano cuando más lo necesitabas</strong>.</span>
+                <span>Quien te brinda su <strong>apoyo y colaboración</strong> para superar los retos del día a día.</span>
               </li>
               <li>
                 <span class="hp-ico">${starIcon}</span>
-                <span>O quien, con <strong>pequeños gestos</strong>, hace mejores tus días.</span>
+                <span>Quien, con su <strong>actitud positiva, compromiso y compañerismo</strong>, fortalece nuestro equipo y hace la diferencia.</span>
               </li>
             </ul>
 
