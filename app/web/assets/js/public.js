@@ -406,7 +406,7 @@
 
             <label class="chk">
               <input type="checkbox" id="consent" ${S.consent ? "checked" : ""}>
-              <span>Autorizo que mi nombre y mi relato se utilicen en la comunicación interna y en la celebración de Asisfarma.</span>
+              <span>Autorizo que mi nombre y mi relato se utilicen en la comunicación interna y en la celebración de Asisfarma</span>
             </label>
 
             <p class="note">Si tu historia se divulga con la imagen o identidad de tu compañero, se requerirá su autorización cuando corresponda. Ninguna historia se publica automáticamente. ${RULE}</p>
