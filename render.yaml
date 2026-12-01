@@ -1,0 +1,60 @@
+services:
+  - type: web
+    name: impulso-asisfarma
+    runtime: python
+    plan: starter
+    numInstances: 1
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m scripts.start
+    healthCheckPath: /health
+    disk:
+      name: impulso-data
+      mountPath: /var/data
+      sizeGB: 2
+    envVars:
+      - key: APP_NAME
+        value: IMPULSO
+      - key: APP_ENV
+        value: production
+      - key: APP_VERSION
+        value: 1.0.0
+      - key: APP_TIMEZONE
+        value: America/Bogota
+      - key: DATA_DIR
+        value: /var/data
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_INITIAL_USERNAME
+        sync: false
+      - key: ADMIN_INITIAL_PASSWORD
+        sync: false
+      - key: GIPHY_API_KEY
+        sync: false
+      - key: KLIPY_API_KEY
+        sync: false
+      - key: SESSION_TTL_MINUTES
+        value: "120"
+      - key: PDF_TOKEN_TTL_MINUTES
+        value: "15"
+      - key: MAX_UPLOAD_MB
+        value: "5"
+      - key: IMAGE_TARGET_KB
+        value: "500"
+      - key: SEARCH_MIN_CHARACTERS
+        value: "3"
+      - key: SEARCH_MAX_RESULTS
+        value: "10"
+      - key: STORY_MIN_LENGTH
+        value: "80"
+      - key: STORY_MAX_LENGTH
+        value: "1200"
+      - key: SQLITE_BUSY_TIMEOUT_MS
+        value: "5000"
+      - key: DISK_WARNING_PERCENT
+        value: "80"
+      - key: DISK_CRITICAL_PERCENT
+        value: "90"
+      - key: LOG_LEVEL
+        value: INFO

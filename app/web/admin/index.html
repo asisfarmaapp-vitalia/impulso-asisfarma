@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administración · IMPULSO Asisfarma</title>
+  <link rel="stylesheet" href="/assets/css/admin.css?v=20261201p">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Menú administrativo">
+      <div class="brand-box">
+        <img class="asis" src="/assets/logos/asisfarma.png?v=20261201o" alt="Asisfarma">
+        <img class="imp" src="/assets/logos/impulso.png" alt="IMPULSO">
+      </div>
+      <button type="button" class="nav-btn active" data-tab="inicio">Inicio</button>
+      <button type="button" class="nav-btn" data-tab="postulaciones">Postulaciones</button>
+      <button type="button" class="nav-btn" data-tab="faltantes">Faltan por participar</button>
+      <button type="button" class="nav-btn" data-tab="colaboradores">Colaboradores</button>
+      <button type="button" class="nav-btn" data-tab="galeria">Galería</button>
+      <button type="button" class="nav-btn" data-tab="qr">Código QR</button>
+      <button type="button" class="nav-btn" data-tab="respaldos">Respaldos</button>
+      <button type="button" class="nav-btn" data-tab="configuracion">Configuración</button>
+      <button type="button" class="nav-btn danger" id="logoutBtn">Cerrar sesión</button>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:10px">
+          <button type="button" class="menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
+          <h1 id="pageTitle">Inicio</h1>
+        </div>
+        <span id="adminUserLabel" style="font-weight:700;color:var(--mut);font-size:.9rem"></span>
+      </header>
+
+      <main class="content" id="adminContent">
+        <p>Cargando panel administrativo…</p>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="detailModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
+        <h2 id="modalTitle" style="margin:0;color:var(--blue)">Detalle de postulación</h2>
+        <button type="button" class="btn sec" id="closeModal">Cerrar</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="/assets/js/admin.js?v=20261201n" defer></script>
+</body>
+</html>
