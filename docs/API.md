@@ -28,6 +28,7 @@ Prefijo base: `/api/v1`. En producción (`APP_ENV=production`), `/docs`, `/redoc
 
 ### Postulaciones
 - `GET /api/v1/admin/postulaciones` (paginado + filtros por código, fecha, área, `nominado_departamento`, ciudad, imagen; incluye `top_ranking` Top 3 con empates)
+- `GET /api/v1/admin/postulaciones/excel` (exporta todas las postulaciones en 2 hojas: `Postulaciones` y `Resumen Podio`)
 - `GET /api/v1/admin/postulaciones/{id}`
 - `GET /api/v1/admin/postulaciones/{id}/pdf`
 - `GET /api/v1/admin/postulaciones/{id}/imagen`

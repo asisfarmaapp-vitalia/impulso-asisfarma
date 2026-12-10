@@ -279,7 +279,10 @@
       <div class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
           <h2 style="margin:0">Postulaciones registradas (${data.total})</h2>
-          <button type="button" class="btn sec" id="btnClearPostulaciones" style="color:var(--err);border-color:var(--err)" ${data.total === 0 ? "disabled" : ""}>Eliminar todas las postulaciones</button>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <a class="btn sec" href="/api/v1/admin/postulaciones/excel">Descargar Excel (.xlsx)</a>
+            <button type="button" class="btn sec" id="btnClearPostulaciones" style="color:var(--err);border-color:var(--err)" ${data.total === 0 ? "disabled" : ""}>Eliminar todas las postulaciones</button>
+          </div>
         </div>
         <div id="postActionMsg"></div>
         <div class="table-wrap">

@@ -230,6 +230,20 @@ def parse_and_validate_excel(file_bytes: bytes) -> ExcelParseResult:
         wb.close()
 
 
+def _style_excel_sheet(ws, headers: list[str], widths: list[int]) -> None:
+    header_fill = PatternFill(start_color="00549F", end_color="00549F", fill_type="solid")
+    header_font = Font(color="FFFFFF", bold=True)
+    for col_idx in range(1, len(headers) + 1):
+        cell = ws.cell(row=1, column=col_idx)
+        cell.fill = header_fill
+        cell.font = header_font
+        cell.alignment = Alignment(horizontal="center", vertical="center")
+    for idx, width in enumerate(widths, start=1):
+        col_letter = ws.cell(row=1, column=idx).column_letter
+        ws.column_dimensions[col_letter].width = width
+    ws.freeze_panes = "A2"
+
+
 def build_missing_participants_xlsx(rows: list[tuple[str, str, str, str, str]]) -> bytes:
     """Build an Excel workbook listing active collaborators with 0 postulaciones sent."""
     wb = Workbook()
@@ -238,23 +252,43 @@ def build_missing_participants_xlsx(rows: list[tuple[str, str, str, str, str]]) 
 
     headers = ["Nombres completos", "Cargo Empleado", "Área", "Departamento", "Ciudad Donde Labora"]
     ws.append(headers)
-
-    header_fill = PatternFill(start_color="00549F", end_color="00549F", fill_type="solid")
-    header_font = Font(color="FFFFFF", bold=True)
-    for col_idx in range(1, len(headers) + 1):
-        cell = ws.cell(row=1, column=col_idx)
-        cell.fill = header_fill
-        cell.font = header_font
-        cell.alignment = Alignment(horizontal="center", vertical="center")
+    _style_excel_sheet(ws, headers, [36, 28, 24, 28, 24])
 
     for row in rows:
         ws.append(list(row))
 
-    widths = [36, 28, 24, 28, 24]
-    for idx, width in enumerate(widths, start=1):
-        col_letter = ws.cell(row=1, column=idx).column_letter
-        ws.column_dimensions[col_letter].width = width
-    ws.freeze_panes = "A2"
+    buf = BytesIO()
+    wb.save(buf)
+    wb.close()
+    return buf.getvalue()
+
+
+def build_postulaciones_excel(
+    postulaciones_rows: list[tuple[str, str, str, str, str, str]],
+    ranking_rows: list[tuple[int, str, str, str, str, int]],
+) -> bytes:
+    """Build a 2-sheet Excel workbook: Postulaciones detail + Resumen Podio (Top 3 with ties)."""
+    wb = Workbook()
+
+    # Sheet 1: Postulaciones (exact 6 requested columns)
+    ws_det = wb.active
+    ws_det.title = "Postulaciones"
+    det_headers = ["Postulante", "Nominado", "Área (Nom.)", "Ciudad (Nom.)", "Agradecimiento", "Gracias a ti"]
+    ws_det.append(det_headers)
+    _style_excel_sheet(ws_det, det_headers, [30, 30, 26, 20, 55, 45])
+    for row in postulaciones_rows:
+        ws_det.append(list(row))
+    for row_cells in ws_det.iter_rows(min_row=2, max_row=ws_det.max_row, min_col=5, max_col=6):
+        for cell in row_cells:
+            cell.alignment = Alignment(wrap_text=True, vertical="top")
+
+    # Sheet 2: Resumen Podio (1°, 2°, 3° lugar including ties)
+    ws_pod = wb.create_sheet(title="Resumen Podio")
+    pod_headers = ["Puesto", "Nombre completo", "Cargo", "Departamento", "Ciudad", "Total postulaciones"]
+    ws_pod.append(pod_headers)
+    _style_excel_sheet(ws_pod, pod_headers, [14, 34, 28, 28, 20, 20])
+    for puesto, nombre, cargo, depto, ciudad, total in ranking_rows:
+        ws_pod.append([f"{puesto}° Lugar", nombre, cargo, depto, ciudad, total])
 
     buf = BytesIO()
     wb.save(buf)

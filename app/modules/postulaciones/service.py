@@ -27,6 +27,7 @@ from app.modules.postulaciones.schemas import (
     PostulacionListResponse,
     TopNominadoItem,
 )
+from app.services.excel_service import build_postulaciones_excel
 from app.services.image_service import process_and_save_personal_photo
 from app.services.pdf_service import generate_recognition_card_pdf
 
@@ -454,3 +455,20 @@ class PostulacionService:
             photos_deleted=photos_deleted,
             message=f"Se eliminaron {deleted} postulaciones y {photos_deleted} fotografías asociadas.",
         )
+
+    def export_all_excel(self) -> bytes:
+        """Export all postulaciones and the Top 3 podium summary to a 2-sheet XLSX file."""
+        all_posts = self.repo.list_all_for_export()
+        ranking_rows = self.repo.top_nominados_ranking()
+        post_rows = [
+            (
+                p.postulante_nombre_historico,
+                p.nominado_nombre_historico,
+                p.nominado_area_historica,
+                p.nominado_ciudad_historica,
+                p.historia,
+                p.gracias_opcional or "",
+            )
+            for p in all_posts
+        ]
+        return build_postulaciones_excel(post_rows, ranking_rows)

@@ -117,6 +117,19 @@ def listar_postulaciones_admin(
     )
 
 
+@admin_router.get("/excel")
+async def descargar_postulaciones_excel(
+    _: AdminContext = Depends(require_admin_session),
+    db: Session = Depends(get_db),
+):
+    content = await run_in_threadpool(PostulacionService(db).export_all_excel)
+    return Response(
+        content=content,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": 'attachment; filename="IMPULSO_Postulaciones.xlsx"'},
+    )
+
+
 @admin_router.get("/{postulacion_id}", response_model=PostulacionAdminDetail)
 def detalle_postulacion_admin(
     postulacion_id: int,

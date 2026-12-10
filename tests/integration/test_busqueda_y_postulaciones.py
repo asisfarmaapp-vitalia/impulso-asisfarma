@@ -323,3 +323,27 @@ def test_postulaciones_top3_ranking_ties_and_city_depto_filters(app_client):
         (1, "Winner Dos", 2),
         (2, "Tie TresA", 1),
     ]
+
+    # Export all postulaciones + Resumen Podio to Excel (2 sheets, exact 6 columns)
+    from io import BytesIO
+    from openpyxl import load_workbook
+
+    xlsx_resp = client.get("/api/v1/admin/postulaciones/excel")
+    assert xlsx_resp.status_code == 200
+    assert "IMPULSO_Postulaciones.xlsx" in xlsx_resp.headers["content-disposition"]
+    wb = load_workbook(BytesIO(xlsx_resp.content))
+    assert wb.sheetnames == ["Postulaciones", "Resumen Podio"]
+
+    ws_det = wb["Postulaciones"]
+    det_rows = list(ws_det.iter_rows(values_only=True))
+    assert det_rows[0] == ("Postulante", "Nominado", "Área (Nom.)", "Ciudad (Nom.)", "Agradecimiento", "Gracias a ti")
+    assert len(det_rows) == 8  # header + 7 postulaciones
+
+    ws_pod = wb["Resumen Podio"]
+    pod_rows = list(ws_pod.iter_rows(values_only=True))
+    assert pod_rows[0] == ("Puesto", "Nombre completo", "Cargo", "Departamento", "Ciudad", "Total postulaciones")
+    assert len(pod_rows) == 5  # header + 4 ranked (includes tie at 3°)
+    assert pod_rows[1][0] == "1° Lugar"
+    assert pod_rows[1][1] == "Winner Uno"
+    assert pod_rows[1][5] == 3
+    wb.close()
