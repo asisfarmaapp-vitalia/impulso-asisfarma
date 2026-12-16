@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, File, Form, Query, Request, Response, Up
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
+from starlette.background import BackgroundTask
 
 from app.core.config import get_settings
 from app.core.database import get_db
@@ -127,6 +128,22 @@ async def descargar_postulaciones_excel(
         content=content,
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         headers={"Content-Disposition": 'attachment; filename="IMPULSO_Postulaciones.xlsx"'},
+    )
+
+
+@admin_router.get("/pdf-masivo")
+async def descargar_pdfs_masivo(
+    request: Request,
+    _: AdminContext = Depends(require_admin_session),
+    db: Session = Depends(get_db),
+):
+    ip = get_client_ip(request)
+    zip_path = await run_in_threadpool(PostulacionService(db).export_all_pdfs_zip, ip)
+    return FileResponse(
+        path=zip_path,
+        media_type="application/zip",
+        filename="IMPULSO_Tarjetas_PDF.zip",
+        background=BackgroundTask(lambda p: p.unlink(missing_ok=True), zip_path),
     )
 
 

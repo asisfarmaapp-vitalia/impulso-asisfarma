@@ -200,5 +200,9 @@ class PostulacionRepository:
         return deleted, [int(i) for i in img_ids if i is not None]
 
     def list_all_for_export(self) -> list[Postulacion]:
-        stmt = select(Postulacion).order_by(Postulacion.created_at.desc(), Postulacion.id.desc())
+        stmt = (
+            select(Postulacion)
+            .options(joinedload(Postulacion.imagen))
+            .order_by(Postulacion.created_at.desc(), Postulacion.id.desc())
+        )
         return list(self.db.scalars(stmt).all())

@@ -281,6 +281,7 @@
           <h2 style="margin:0">Postulaciones registradas (${data.total})</h2>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
             <a class="btn sec" href="/api/v1/admin/postulaciones/excel">Descargar Excel (.xlsx)</a>
+            <button type="button" class="btn sec" id="btnBulkPdf" ${data.total === 0 ? "disabled" : ""}>Descargar PDFs (.zip)</button>
             <button type="button" class="btn sec" id="btnClearPostulaciones" style="color:var(--err);border-color:var(--err)" ${data.total === 0 ? "disabled" : ""}>Eliminar todas las postulaciones</button>
           </div>
         </div>
@@ -364,6 +365,35 @@
     box.querySelectorAll("[data-rank-nom]").forEach((b) => {
       b.onclick = () => openNominadoHistoriasModal(b.dataset.rankNom);
     });
+    $("#btnBulkPdf").onclick = async () => {
+      const btn = $("#btnBulkPdf");
+      const msgBox = $("#postActionMsg");
+      btn.disabled = true;
+      btn.textContent = "Generando ZIP…";
+      msgBox.innerHTML = "";
+      try {
+        const resp = await apiFetch("/api/v1/admin/postulaciones/pdf-masivo");
+        if (!resp.ok) {
+          const err = await resp.json().catch(() => ({}));
+          msgBox.innerHTML = `<div class="alert err">${esc(err.detail || "No se pudo generar el ZIP de PDFs.")}</div>`;
+          return;
+        }
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "IMPULSO_Tarjetas_PDF.zip";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch {
+        msgBox.innerHTML = `<div class="alert err">Error de conexión al descargar el archivo ZIP.</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Descargar PDFs (.zip)";
+      }
+    };
     $("#btnClearPostulaciones").onclick = async () => {
       if (!window.confirm("¿Seguro que deseas ELIMINAR TODAS las postulaciones y sus fotografías asociadas? Esta acción es irreversible y está pensada para limpiar pruebas.")) {
         return;

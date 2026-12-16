@@ -3,7 +3,10 @@
 from datetime import datetime, time, timezone
 import json
 from pathlib import Path
+import re
 import shutil
+import uuid
+import zipfile
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import select, text
@@ -13,6 +16,7 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.exceptions import AppError, NotFoundError, StorageFullError
 from app.core.security import create_pdf_download_token, verify_pdf_download_token
+from app.core.text import normalize_search_text
 from app.modules.administracion.models import AuditoriaEvento
 from app.modules.colaboradores.repository import ColaboradorRepository
 from app.modules.galeria.models import Imagen
@@ -256,11 +260,7 @@ class PostulacionService:
             raise NotFoundError("El enlace de descarga del PDF expiró o no es válido.")
         return self.generate_pdf_by_id(pid)
 
-    def generate_pdf_by_id(self, postulacion_id: int) -> tuple[str, bytes]:
-        p = self.repo.get_by_id(postulacion_id)
-        if not p:
-            raise NotFoundError("Postulación no encontrada.")
-
+    def _render_postulacion_pdf(self, p: Postulacion) -> bytes:
         img_path: Path | None = None
         if p.imagen:
             rel_for_pdf = p.imagen.ruta_fotograma_pdf or p.imagen.ruta_relativa
@@ -272,7 +272,7 @@ class PostulacionService:
         bogota_dt = created_utc.astimezone(ZoneInfo(self.settings.APP_TIMEZONE))
         fecha_texto = bogota_dt.strftime("%d/%m/%Y")
 
-        pdf_bytes = generate_recognition_card_pdf(
+        return generate_recognition_card_pdf(
             codigo=p.codigo,
             nominado_nombre=p.nominado_nombre_historico,
             nominado_area=p.nominado_area_historica,
@@ -285,6 +285,12 @@ class PostulacionService:
             imagen_path=img_path,
             fecha_texto=fecha_texto,
         )
+
+    def generate_pdf_by_id(self, postulacion_id: int) -> tuple[str, bytes]:
+        p = self.repo.get_by_id(postulacion_id)
+        if not p:
+            raise NotFoundError("Postulación no encontrada.")
+        pdf_bytes = self._render_postulacion_pdf(p)
         filename = f"IMPULSO_{p.codigo}.pdf"
         return filename, pdf_bytes
 
@@ -472,3 +478,40 @@ class PostulacionService:
             for p in all_posts
         ]
         return build_postulaciones_excel(post_rows, ranking_rows)
+
+    def export_all_pdfs_zip(self, ip_origen: str = "") -> Path:
+        """Generate all recognition card PDFs into a temporary ZIP file on disk."""
+        all_posts = self.repo.list_all_for_export()
+        if not all_posts:
+            raise AppError("No hay postulaciones registradas para descargar.")
+
+        self.settings.ensure_directories()
+        _check_disk_space_available(self.settings.temp_dir)
+        zip_path = self.settings.temp_dir / f"impulso_pdfs_{uuid.uuid4().hex}.zip"
+
+        try:
+            with zipfile.ZipFile(zip_path, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
+                for p in all_posts:
+                    safe_name = re.sub(
+                        r"[^A-Z0-9]+",
+                        "_",
+                        normalize_search_text(p.nominado_nombre_historico).upper(),
+                    ).strip("_") or "COLABORADOR"
+                    entry_name = f"{p.codigo}_{safe_name[:80]}.pdf"
+                    pdf_bytes = self._render_postulacion_pdf(p)
+                    zf.writestr(entry_name, pdf_bytes)
+
+            self.db.add(
+                AuditoriaEvento(
+                    evento="DESCARGA_MASIVA_PDF",
+                    detalle=f"total_pdfs={len(all_posts)}",
+                    ip_origen=ip_origen,
+                )
+            )
+            self.db.commit()
+        except Exception:
+            zip_path.unlink(missing_ok=True)
+            self.db.rollback()
+            raise
+
+        return zip_path

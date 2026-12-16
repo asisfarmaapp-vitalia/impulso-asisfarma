@@ -347,3 +347,17 @@ def test_postulaciones_top3_ranking_ties_and_city_depto_filters(app_client):
     assert pod_rows[1][1] == "Winner Uno"
     assert pod_rows[1][5] == 3
     wb.close()
+
+    # Bulk download all PDFs as ZIP
+    import zipfile
+
+    zip_resp = client.get("/api/v1/admin/postulaciones/pdf-masivo")
+    assert zip_resp.status_code == 200
+    assert zip_resp.headers["content-type"] == "application/zip"
+    assert "IMPULSO_Tarjetas_PDF.zip" in zip_resp.headers["content-disposition"]
+    with zipfile.ZipFile(BytesIO(zip_resp.content)) as zf:
+        names = zf.namelist()
+        assert len(names) == 7
+        assert all(n.startswith("IMP-") and n.endswith(".pdf") for n in names)
+        assert any(n.endswith("_WINNER_UNO.pdf") for n in names)
+        assert zf.read(names[0]).startswith(b"%PDF-1.")
