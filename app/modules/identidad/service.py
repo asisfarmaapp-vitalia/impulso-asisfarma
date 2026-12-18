@@ -23,7 +23,7 @@ from app.services.excel_service import build_identidad_excel
 
 
 FRASE_MIN_LENGTH = 1
-FRASE_MAX_LENGTH = 10
+FRASE_MAX_LENGTH = 20
 INSPIRACION_MIN_LENGTH = 10
 INSPIRACION_MAX_LENGTH = 500
 

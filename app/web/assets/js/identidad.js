@@ -12,7 +12,7 @@
     }[c]));
 
   const FRASE_MIN = 1;
-  const FRASE_MAX = 10;
+  const FRASE_MAX = 20;
   const INSP_MIN = 10;
   const INSP_MAX = 500;
 
@@ -88,7 +88,7 @@
             aria-label="Haz clic para ingresar a postular tu frase en Identidad AsisFarma"
           >
             <img
-              src="/assets/images/identidad_asisfarma_banner.jpg?v=20261218i"
+              src="/assets/images/identidad_asisfarma_banner.jpg?v=20261218j"
               alt="AsisFarma - ¡Tu voz puede inspirar a toda AsisFarma! Postula tu frase en la plataforma"
             >
           </button>
@@ -224,7 +224,7 @@
               <div class="code-pill">Código: ${esc(r.codigo)}</div>
               <div class="note" style="margin:16px 0">
                 <strong>Colaborador:</strong> ${esc(r.colaborador_nombre)} (${esc(r.colaborador_area)} · ${esc(r.colaborador_ciudad)})<br><br>
-                <strong>Tu consigna:</strong> «${esc(r.frase)}»<br><br>
+                <strong>Tu consigna:</strong> "${esc(r.frase)}"<br><br>
                 <strong>Inspiración:</strong> ${esc(r.inspiracion)}
               </div>
               <button type="button" class="idn-submit-btn" id="goHomeBtn">Volver al inicio</button>
