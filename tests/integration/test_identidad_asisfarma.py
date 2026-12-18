@@ -39,6 +39,12 @@ def test_identidad_landing_single_participation_admin_excel_and_qr(app_client):
         ],
     )
 
+    # Root URL redirects to /identidad-asisfarma; /impulso remains available
+    root_resp = client.get("/", follow_redirects=False)
+    assert root_resp.status_code == 302
+    assert root_resp.headers["location"] == "/identidad-asisfarma"
+    assert client.get("/impulso").status_code == 200
+
     # Landing page route serves HTML with flyer image link
     page = client.get("/identidad-asisfarma")
     assert page.status_code == 200

@@ -2,7 +2,7 @@
 
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
@@ -109,6 +109,10 @@ def create_app() -> FastAPI:
 
     @app.get("/", include_in_schema=False)
     def serve_public_home():
+        return RedirectResponse(url="/identidad-asisfarma", status_code=302)
+
+    @app.get("/impulso", include_in_schema=False)
+    def serve_impulso_home():
         return FileResponse(WEB_DIR / "public" / "index.html")
 
     @app.get("/identidad-asisfarma", include_in_schema=False)
