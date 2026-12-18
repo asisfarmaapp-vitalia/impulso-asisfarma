@@ -61,6 +61,7 @@
     },
     colFilters: { page: 1, page_size: 20, q: "", activo: "" },
     faltantesFilters: { page: 1, page_size: 20, departamento: "", ciudad: "", q: "" },
+    identidadFilters: { page: 1, page_size: 20, departamento: "", ciudad: "", q: "" },
     stagedImport: null,
   };
 
@@ -120,6 +121,7 @@
     inicio: "Inicio",
     postulaciones: "Postulaciones",
     faltantes: "Faltan por participar",
+    identidad: "Identidad Asisfarma",
     colaboradores: "Colaboradores",
     galeria: "Galería Local",
     qr: "Código QR",
@@ -136,6 +138,7 @@
     if (tab === "inicio") renderDashboard();
     else if (tab === "postulaciones") renderPostulaciones();
     else if (tab === "faltantes") renderFaltantes();
+    else if (tab === "identidad") renderIdentidad();
     else if (tab === "colaboradores") renderColaboradores();
     else if (tab === "galeria") renderGaleria();
     else if (tab === "qr") renderQR();
@@ -547,6 +550,175 @@
     };
     $("#fPrev").onclick = () => { STATE.faltantesFilters.page--; renderFaltantes(); };
     $("#fNext").onclick = () => { STATE.faltantesFilters.page++; renderFaltantes(); };
+  }
+
+  async function renderIdentidad() {
+    const box = $("#adminContent");
+    box.innerHTML = `<div class="panel">Cargando consignas de Identidad Asisfarma…</div>`;
+    const f = STATE.identidadFilters;
+    const p = new URLSearchParams();
+    Object.entries(f).forEach(([k, v]) => {
+      if (v !== "" && v !== null && v !== undefined) p.set(k, String(v));
+    });
+
+    const [catResp, listResp, qrResp] = await Promise.all([
+      apiFetch("/api/v1/admin/catalogos"),
+      apiFetch(`/api/v1/admin/identidad?${p.toString()}`),
+      apiFetch("/api/v1/admin/identidad/qr"),
+    ]);
+    const cats = await catResp.json();
+    const data = await listResp.json();
+    const qrData = await qrResp.json();
+    if (!catResp.ok || !listResp.ok) {
+      box.innerHTML = `<div class="alert err">${esc(data.detail || "No se pudo cargar Identidad Asisfarma.")}</div>`;
+      return;
+    }
+
+    box.innerHTML = `
+      <div class="panel" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+        <img class="qr-preview" style="max-width:150px" src="${esc(qrData.png_data_url)}" alt="QR Identidad Asisfarma">
+        <div style="flex:1;min-width:240px">
+          <h2 style="margin-top:0">Acceso público · Identidad Asisfarma (${data.total} frases registradas)</h2>
+          <p style="margin:6px 0 10px"><strong>Enlace:</strong> <a href="${esc(qrData.url)}" target="_blank" rel="noopener">${esc(qrData.url)}</a></p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button type="button" class="btn sec" id="idCopyUrl">Copiar enlace</button>
+            <a class="btn sec" href="/api/v1/admin/identidad/qr/png">Descargar QR (PNG)</a>
+            <a class="btn sec" href="/api/v1/admin/identidad/qr/pdf">Descargar afiche QR (PDF)</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Filtros</h2>
+        <div class="filters-grid">
+          <div><label for="id_q">Buscar frase o colaborador</label><input id="id_q" value="${esc(f.q)}" placeholder="Nombre, código o texto"></div>
+          <div><label for="id_depto">Departamento</label>
+            <select id="id_depto">
+              <option value="">Todos</option>
+              ${(cats.departamentos || []).map((d) => `<option value="${esc(d)}" ${f.departamento === d ? "selected" : ""}>${esc(d)}</option>`).join("")}
+            </select>
+          </div>
+          <div><label for="id_ciudad">Ciudad</label>
+            <select id="id_ciudad">
+              <option value="">Todas</option>
+              ${cats.ciudades.map((c) => `<option value="${esc(c)}" ${f.ciudad === c ? "selected" : ""}>${esc(c)}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="btn" id="id_apply">Aplicar filtros</button>
+          <button type="button" class="btn sec" id="id_clear">Limpiar</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+          <h2 style="margin:0">Frases postuladas (${data.total})</h2>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <a class="btn sec" href="/api/v1/admin/identidad/excel">Descargar Excel (.xlsx)</a>
+            <button type="button" class="btn sec" id="btnClearIdentidad" style="color:var(--err);border-color:var(--err)" ${data.total === 0 ? "disabled" : ""}>Eliminar todas las frases</button>
+          </div>
+        </div>
+        <div id="identidadMsg"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Fecha</th>
+                <th>Colaborador</th>
+                <th>Departamento</th>
+                <th>Ciudad</th>
+                <th>Consigna</th>
+                <th>Inspiración</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${
+                data.items.length
+                  ? data.items
+                      .map(
+                        (r) => `
+                <tr>
+                  <td><strong>${esc(r.codigo)}</strong></td>
+                  <td>${esc(fmtDate(r.created_at))}</td>
+                  <td>${esc(r.colaborador_nombre)}</td>
+                  <td>${esc(r.colaborador_departamento)}</td>
+                  <td>${esc(r.colaborador_ciudad)}</td>
+                  <td style="max-width:260px;white-space:pre-wrap">«${esc(r.frase)}»</td>
+                  <td style="max-width:300px;white-space:pre-wrap">${esc(r.inspiracion || "")}</td>
+                </tr>
+              `
+                      )
+                      .join("")
+                  : `<tr><td colspan="7" style="text-align:center;color:var(--mut)">Aún no hay frases registradas.</td></tr>`
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <span style="color:var(--mut);font-weight:700">Total: ${data.total} · Página ${data.page} de ${Math.max(1, Math.ceil(data.total / data.page_size))}</span>
+          <div style="display:flex;gap:8px">
+            <button type="button" class="btn sec" id="idPrev" ${data.page <= 1 ? "disabled" : ""}>Anterior</button>
+            <button type="button" class="btn sec" id="idNext" ${data.page * data.page_size >= data.total ? "disabled" : ""}>Siguiente</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    $("#idCopyUrl").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(qrData.url);
+        $("#idCopyUrl").textContent = "¡Enlace copiado!";
+        setTimeout(() => ($("#idCopyUrl").textContent = "Copiar enlace"), 1800);
+      } catch {}
+    };
+
+    const applyIdentidad = () => {
+      STATE.identidadFilters = {
+        ...STATE.identidadFilters,
+        page: 1,
+        q: $("#id_q").value,
+        departamento: $("#id_depto").value,
+        ciudad: $("#id_ciudad").value,
+      };
+      renderIdentidad();
+    };
+    $("#id_apply").onclick = applyIdentidad;
+    $("#id_depto").onchange = applyIdentidad;
+    $("#id_ciudad").onchange = applyIdentidad;
+    $("#id_q").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        applyIdentidad();
+      }
+    });
+    $("#id_clear").onclick = () => {
+      STATE.identidadFilters = { page: 1, page_size: 20, departamento: "", ciudad: "", q: "" };
+      renderIdentidad();
+    };
+    $("#idPrev").onclick = () => { STATE.identidadFilters.page--; renderIdentidad(); };
+    $("#idNext").onclick = () => { STATE.identidadFilters.page++; renderIdentidad(); };
+
+    $("#btnClearIdentidad").onclick = async () => {
+      if (!window.confirm("¿Seguro que deseas ELIMINAR TODAS las frases de Identidad Asisfarma? Esta acción es irreversible.")) {
+        return;
+      }
+      const btn = $("#btnClearIdentidad");
+      const msgBox = $("#identidadMsg");
+      btn.disabled = true;
+      const resp = await apiFetch("/api/v1/admin/identidad", { method: "DELETE" });
+      const res = await resp.json();
+      if (!resp.ok) {
+        msgBox.innerHTML = `<div class="alert err">${esc(res.detail || "No se pudieron eliminar las frases.")}</div>`;
+        btn.disabled = false;
+        return;
+      }
+      STATE.identidadFilters.page = 1;
+      await renderIdentidad();
+      const refreshedMsg = $("#identidadMsg");
+      if (refreshedMsg) refreshedMsg.innerHTML = `<div class="alert ok">${esc(res.message)}</div>`;
+    };
   }
 
   function buildPostQuery() {

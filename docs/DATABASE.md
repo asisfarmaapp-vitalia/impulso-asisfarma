@@ -23,3 +23,4 @@
 8. `importaciones`: Auditoría de cargas Excel.
 9. `configuracion`: Parámetros clave-valor.
 10. `auditoria_tecnica`: Registro de eventos administrativos relevantes sin datos sensibles.
+11. `identidad_frases`: Consignas institucionales de `/identidad-asisfarma` (`id`, `codigo` único `IDN-000001`, `colaborador_id` único para garantizar 1 participación por colaborador, campos históricos de nombre/cargo/área/departamento/ciudad, `frase` de 10 a 120 caracteres, `inspiracion` de 10 a 500 caracteres, `clave_idempotencia` única, `created_at`).

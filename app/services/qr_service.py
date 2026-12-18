@@ -29,7 +29,12 @@ def generate_qr_png_bytes(url: str, box_size: int = 20) -> bytes:
     return buf.getvalue()
 
 
-def generate_qr_printable_pdf(url: str) -> bytes:
+def generate_qr_printable_pdf(
+    url: str,
+    title: str = "Tú me impulsas",
+    subtitle: str = "Escanea este código QR para reconocer a un compañero o compañera",
+    show_impulso: bool = True,
+) -> bytes:
     """Generate a corporate printable PDF poster containing the scannable QR code."""
     _register_fonts()
     qr_png = generate_qr_png_bytes(url, box_size=18)
@@ -37,7 +42,7 @@ def generate_qr_printable_pdf(url: str) -> bytes:
     buf = BytesIO()
     page_w, page_h = letter
     c = canvas.Canvas(buf, pagesize=letter)
-    c.setTitle("IMPULSO - Código QR Postulaciones")
+    c.setTitle(f"AsisFarma - {title}")
 
     c.setFillColor(colors.white)
     c.rect(0, 0, page_w, page_h, stroke=0, fill=1)
@@ -49,18 +54,18 @@ def generate_qr_printable_pdf(url: str) -> bytes:
     if asis_path.exists():
         c.drawImage(ImageReader(str(asis_path)), (page_w - 270) / 2, y - 104, width=270, height=104, preserveAspectRatio=True, mask="auto")
         y -= 114
-    if imp_path.exists():
+    if show_impulso and imp_path.exists():
         c.drawImage(ImageReader(str(imp_path)), (page_w - 185) / 2, y - 58, width=185, height=58, preserveAspectRatio=True, mask="auto")
         y -= 74
 
     c.setFillColor(COLOR_BLUE)
     c.setFont("Nunito-ExtraBold", 24)
-    c.drawCentredString(page_w / 2, y, "Tú me impulsas")
+    c.drawCentredString(page_w / 2, y, title)
     y -= 28
 
     c.setFillColor(COLOR_MUT)
     c.setFont("Nunito-Bold", 12)
-    c.drawCentredString(page_w / 2, y, "Escanea este código QR para reconocer a un compañero o compañera")
+    c.drawCentredString(page_w / 2, y, subtitle)
     y -= 36
 
     qr_size = 280

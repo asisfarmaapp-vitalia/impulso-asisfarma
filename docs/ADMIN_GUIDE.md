@@ -9,6 +9,7 @@ Ingresa a `/admin/login` con el usuario y contraseña configurados. La sesión t
 1. **Inicio (Dashboard):** Indicadores reales en tiempo real (total de postulaciones, colaboradores activos, colaboradores que nominan, reconocidos, proporción con/sin imagen, ocupación de disco persistente y gráficos por mes, área y ciudad).
 2. **Postulaciones:** Consulta paginada con filtros por departamento y ciudad. Incluye el **Podio Top 3** de colaboradores con más reconocimientos recibidos (mostrando empates y detalle de historias), descarga de PDF individual, **Descargar PDFs (.zip)** (descarga masiva de todas las tarjetas individuales nombradas como `IMP-XXXXXX_NOMBRE_NOMINADO.pdf` dentro de `IMPULSO_Tarjetas_PDF.zip`), **Descargar Excel (.xlsx)** (2 hojas: `Postulaciones` con las 6 columnas solicitadas y `Resumen Podio` con 1°, 2° y 3° lugar) y **Eliminar todas las postulaciones** (con confirmación explícita).
 3. **Faltan por participar:** Muestra el avance de participación sobre el total de colaboradores activos y lista a quienes tienen **0 postulaciones enviadas**, con filtros por departamento, ciudad y búsqueda, además de botón para **Descargar Excel (.xlsx)**.
+4. **Identidad Asisfarma:** Permite consultar, filtrar, exportar a Excel (`.xlsx`), eliminar (para pruebas) las frases postuladas en `/identidad-asisfarma`, y descargar el enlace o código QR (PNG/PDF) específico de esa campaña.
 4. **Colaboradores:**
    - Descarga la **plantilla Excel (.xlsx)** oficial con la estructura:
      - `Nombres completos`

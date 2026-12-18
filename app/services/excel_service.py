@@ -263,6 +263,29 @@ def build_missing_participants_xlsx(rows: list[tuple[str, str, str, str, str]]) 
     return buf.getvalue()
 
 
+def build_identidad_excel(rows: list[tuple[str, str, str, str, str, str, str, str, str]]) -> bytes:
+    """Build an Excel workbook listing all Identidad AsisFarma institutional slogan submissions."""
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Identidad AsisFarma"
+
+    headers = ["Código", "Fecha", "Colaborador", "Cargo", "Área", "Departamento", "Ciudad", "Consigna", "Inspiración"]
+    ws.append(headers)
+    _style_excel_sheet(ws, headers, [14, 20, 32, 26, 24, 26, 20, 50, 60])
+
+    for row in rows:
+        ws.append(list(row))
+
+    for row_cells in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=8, max_col=9):
+        for cell in row_cells:
+            cell.alignment = Alignment(wrap_text=True, vertical="top")
+
+    buf = BytesIO()
+    wb.save(buf)
+    wb.close()
+    return buf.getvalue()
+
+
 def build_postulaciones_excel(
     postulaciones_rows: list[tuple[str, str, str, str, str, str]],
     ranking_rows: list[tuple[int, str, str, str, str, int]],
@@ -289,6 +312,29 @@ def build_postulaciones_excel(
     _style_excel_sheet(ws_pod, pod_headers, [14, 34, 28, 28, 20, 20])
     for puesto, nombre, cargo, depto, ciudad, total in ranking_rows:
         ws_pod.append([f"{puesto}° Lugar", nombre, cargo, depto, ciudad, total])
+
+    buf = BytesIO()
+    wb.save(buf)
+    wb.close()
+    return buf.getvalue()
+
+
+def build_identidad_excel(rows: list[tuple[str, str, str, str, str, str, str, str, str]]) -> bytes:
+    """Build an Excel workbook listing all Identidad AsisFarma institutional slogan submissions."""
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Identidad AsisFarma"
+
+    headers = ["Código", "Fecha", "Colaborador", "Cargo", "Área", "Departamento", "Ciudad", "Consigna", "Inspiración"]
+    ws.append(headers)
+    _style_excel_sheet(ws, headers, [14, 20, 32, 26, 24, 26, 20, 50, 60])
+
+    for row in rows:
+        ws.append(list(row))
+
+    for row_cells in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=8, max_col=9):
+        for cell in row_cells:
+            cell.alignment = Alignment(wrap_text=True, vertical="top")
 
     buf = BytesIO()
     wb.save(buf)

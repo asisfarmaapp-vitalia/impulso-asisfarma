@@ -12,6 +12,8 @@ Prefijo base: `/api/v1`. En producción (`APP_ENV=production`), `/docs`, `/redoc
 - `POST /api/v1/galeria/giphy/seleccionar`: Descarga, valida y persiste localmente el GIF seleccionado para usarlo en la tarjeta y PDF.
 - `POST /api/v1/postulaciones` (`multipart/form-data`): Registra reconocimiento con idempotencia y retorna `codigo` + `pdf_token`.
 - `GET /api/v1/postulaciones/pdf/{token}`: Descarga la tarjeta PDF (`IMPULSO_IMP-000001.pdf`) mediante token temporal firmado.
+- `GET /api/v1/identidad/estado/{public_id}`: Verifica si el colaborador ya participó en Identidad AsisFarma.
+- `POST /api/v1/identidad`: Registra la consigna institucional única por colaborador (`frase` 10–120 chars + `inspiracion` 10–500 chars, inmutable).
 
 ## Endpoints Administrativos (Requieren cookie de sesión; mutaciones requieren `X-CSRF-Token`)
 
@@ -56,3 +58,9 @@ Prefijo base: `/api/v1`. En producción (`APP_ENV=production`), `/docs`, `/redoc
 - `GET /api/v1/admin/qr/png`
 - `GET /api/v1/admin/qr/pdf`
 - `POST /api/v1/admin/backup`
+
+### Identidad AsisFarma
+- `GET /api/v1/admin/identidad` (paginado + filtros por búsqueda, departamento y ciudad)
+- `GET /api/v1/admin/identidad/excel` (exporta todas las frases a `IMPULSO_Identidad_Asisfarma.xlsx`)
+- `DELETE /api/v1/admin/identidad` (elimina todas las frases; requiere `X-CSRF-Token`)
+- `GET /api/v1/admin/identidad/qr`, `/qr/png`, `/qr/pdf` (QR apuntando a `${PUBLIC_BASE_URL}/identidad-asisfarma`)

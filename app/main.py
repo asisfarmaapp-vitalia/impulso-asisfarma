@@ -31,6 +31,10 @@ from app.modules.postulaciones.router import (
     admin_router as postulaciones_admin_router,
     public_router as postulaciones_public_router,
 )
+from app.modules.identidad.router import (
+    admin_router as identidad_admin_router,
+    public_router as identidad_public_router,
+)
 from app.modules.respaldos.router import router as respaldos_router
 from scripts.seed_gallery import seed_initial_gallery
 
@@ -80,11 +84,13 @@ def create_app() -> FastAPI:
     app.include_router(colaboradores_public_router)
     app.include_router(galeria_public_router)
     app.include_router(postulaciones_public_router)
+    app.include_router(identidad_public_router)
     app.include_router(auth_router)
     app.include_router(admin_router)
     app.include_router(colaboradores_admin_router)
     app.include_router(galeria_admin_router)
     app.include_router(postulaciones_admin_router)
+    app.include_router(identidad_admin_router)
     app.include_router(respaldos_router)
 
     # Static assets (only public brand assets, fonts, CSS, JS, gallery defaults)
@@ -104,6 +110,10 @@ def create_app() -> FastAPI:
     @app.get("/", include_in_schema=False)
     def serve_public_home():
         return FileResponse(WEB_DIR / "public" / "index.html")
+
+    @app.get("/identidad-asisfarma", include_in_schema=False)
+    def serve_identidad_home():
+        return FileResponse(WEB_DIR / "public" / "identidad.html")
 
     @app.get("/admin/login", include_in_schema=False)
     def serve_admin_login():
