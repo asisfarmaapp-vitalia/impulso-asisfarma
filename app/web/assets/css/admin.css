@@ -117,12 +117,30 @@ body {
   margin: 0 auto 8px;
   mix-blend-mode: multiply;
 }
-.brand-box img.imp {
-  width: 135px;
-  max-width: 70%;
-  mix-blend-mode: multiply;
+.brand-identidad {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+.brand-identidad-title {
+  font-family: "Segoe UI", "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  color: #062D5A;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 0.98rem;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  text-transform: uppercase;
+  -webkit-text-stroke: 0.3px #062D5A;
+}
+.brand-identidad-bar {
   display: block;
-  margin: 4px auto 0;
+  width: 72px;
+  height: 3.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7CC22E 0%, #00B5E2 100%);
 }
 
 .nav-btn {
