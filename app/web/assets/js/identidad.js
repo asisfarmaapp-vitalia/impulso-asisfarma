@@ -12,7 +12,7 @@
     }[c]));
 
   const FRASE_MIN = 1;
-  const FRASE_MAX = 20;
+  const FRASE_MAX = 30;
   const INSP_MIN = 10;
   const INSP_MAX = 500;
 

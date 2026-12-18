@@ -58,12 +58,12 @@ def test_identidad_landing_single_participation_admin_excel_and_qr(app_client):
     assert chk1.status_code == 200
     assert chk1.json()["ya_participo"] is False
 
-    # Long phrase (>20) rejected
+    # Long phrase (>30) rejected
     long_resp = client.post(
         "/api/v1/identidad",
         json={
             "colaborador_public_id": val["public_id"],
-            "frase": "Frase demasiado larga supera veinte",
+            "frase": "Frase demasiado larga supera treinta",
             "inspiracion": "Porque representa nuestra unidad diaria en AsisFarma.",
             "clave_idempotencia": "idem-idn-long",
         },

@@ -11,7 +11,7 @@ class IdentidadCheckResponse(BaseModel):
 
 class IdentidadCreateRequest(BaseModel):
     colaborador_public_id: str = Field(..., min_length=4, max_length=64)
-    frase: str = Field(..., min_length=1, max_length=20)
+    frase: str = Field(..., min_length=1, max_length=30)
     inspiracion: str = Field(..., min_length=10, max_length=500)
     clave_idempotencia: str = Field(..., min_length=8, max_length=64)
 
